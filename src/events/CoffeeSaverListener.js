@@ -29,13 +29,15 @@ export default class CoffeeSaverListener {
     }
 
     async handleOrderCreated(order) {
-        logger.info(`CoffeeSaverListener received order:created (ID: ${order?.getId?.() ?? 'unknown'})`);
+        const orderId = order?.id ?? order?.getId?.() ?? 'unknown';
+        logger.info('CoffeeSaverListener received order:created (ID: ' + orderId + ')');
         if (this.coffeeSaverService) {
             await this.coffeeSaverService.process(order);
         }
     }
 
     handleCoffeeSaverProcessed(entry) {
-        logger.info(`CoffeeSaverListener confirmed entry processed (ID: ${entry?.id ?? 'unknown'})`);
+        const entryId = entry?.id ?? 'unknown';
+        logger.info('CoffeeSaverListener confirmed entry processed (ID: ' + entryId + ')');
     }
 }

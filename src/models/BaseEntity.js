@@ -1,13 +1,23 @@
-export default class BaseEntity {
-    constructor(id = null) {
-        this.id = id;
-    }
+export default class DataStructures {
+  constructor() {
+    this.productMap = new Map();
+    this.categories = new Set();
+    this.orderQueue = [];
+  }
 
-    getId() {
-        return this.id;
+  cacheProduct(product) {
+    if (!product || product.id == null) return;
+    this.productMap.set(Number(product.id), product);
+    if (product.category) {
+      this.categories.add(String(product.category));
     }
+  }
 
-    setId(id) {
-        this.id = id;
-    }
+  enqueueOrder(order) {
+    this.orderQueue.push(order);
+  }
+
+  dequeueOrder() {
+    return this.orderQueue.shift() || null;
+  }
 }

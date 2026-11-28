@@ -35,18 +35,22 @@ export default class OrderListener {
     }
 
     handleOrderCreated(order) {
-        logger.info(`OrderListener: new order created (ID: ${order?.getId?.() ?? 'unknown'})`);
+        const orderId = order?.id ?? order?.getId?.() ?? 'unknown';
+        logger.info('OrderListener: new order created (ID: ' + orderId + ')');
     }
 
     handleOrderUpdated(order) {
-        logger.info(`OrderListener: order updated (ID: ${order?.getId?.() ?? 'unknown'})`);
+        const orderId = order?.id ?? order?.getId?.() ?? 'unknown';
+        logger.info('OrderListener: order updated (ID: ' + orderId + ')');
     }
 
     handleOrderStatusUpdated(order) {
-        logger.info(`OrderListener: order ${order?.getId?.() ?? 'unknown'} changed status to ${order?.status ?? 'unknown'}`);
+        const orderId = order?.id ?? order?.getId?.() ?? 'unknown';
+        const status = order?.status ?? 'unknown';
+        logger.info('OrderListener: order ' + orderId + ' changed status to ' + status);
     }
 
     handleOrderDeleted(orderId) {
-        logger.info(`OrderListener: order deleted (ID: ${orderId ?? 'unknown'})`);
+        logger.info('OrderListener: order deleted (ID: ' + (orderId ?? 'unknown') + ')');
     }
 }

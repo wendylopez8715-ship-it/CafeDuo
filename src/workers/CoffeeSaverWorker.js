@@ -12,12 +12,12 @@ export default class CoffeeSaverWorker {
 
     start() {
         if (this.isRunning) {
-            logger.warn('CoffeeSaverWorker ya está en ejecución');
+            logger.warn('CoffeeSaverWorker is already running');
             return;
         }
 
         this.isRunning = true;
-        logger.info(`CoffeeSaverWorker iniciado (intervalo: ${this.intervalMs}ms)`);
+        logger.info(`CoffeeSaverWorker started (interval: ${this.intervalMs}ms)`);
 
         this.timer = setInterval(() => {
             this.execute();
@@ -32,12 +32,12 @@ export default class CoffeeSaverWorker {
         clearInterval(this.timer);
         this.timer = null;
         this.isRunning = false;
-        logger.info('CoffeeSaverWorker detenido');
+        logger.info('CoffeeSaverWorker stopped');
     }
 
     async execute(payload = null) {
         try {
-            logger.info('Ejecutando tarea en CoffeeSaverWorker...');
+            logger.info('Running task in CoffeeSaverWorker...');
             const result = await this.service.process(payload);
 
             if (this.eventManager) {
@@ -46,11 +46,11 @@ export default class CoffeeSaverWorker {
 
             return result;
         } catch (error) {
-            logger.error('Error en CoffeeSaverWorker:', error);
+            logger.error('Error in CoffeeSaverWorker:', error);
             if (this.eventManager) {
                 this.eventManager.emit('worker:coffeeSaverError', error);
             }
             return null;
         }
     }
-}
+} 
