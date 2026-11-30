@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -10,163 +10,214 @@
   <header class="topbar">
     <div class="brand">
       <h1>CafeDuo</h1>
-      <p>Sistema Inteligente Orientado a Eventos</p>
+      <p>Event-Driven Coffee Shop System</p>
     </div>
 
-    <nav class="tab-nav" aria-label="Vistas principales">
-      <button type="button" class="tab-btn active" data-tab="orders-tab">Pedidos</button>
-      <button type="button" class="tab-btn" data-tab="saver-tab">Coffee Saver</button>
-      <button type="button" class="tab-btn" data-tab="chart-tab">Gráfica</button>
-      <button type="button" class="tab-btn" data-tab="events-tab">Cadena de Eventos</button>
-      <button type="button" class="tab-btn" data-tab="times-tab">Turno / Tiempos</button>
-    </nav>
+    <div class="role-switcher" aria-label="Role selector">
+      <button type="button" id="role-customer-btn" class="role-btn active">Customer</button>
+      <button type="button" id="role-manager-btn" class="role-btn subtle-role-btn">Manager</button>
+    </div>
   </header>
 
+  <div id="manager-pin-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <h3>Manager Access</h3>
+      <p class="subtitle">Enter the manager PIN to open management controls.</p>
+      <input type="password" id="manager-pin-input" placeholder="PIN (default: 1234)" autocomplete="off" />
+      <div class="btn-group">
+        <button type="button" id="confirm-pin-btn" class="btn-primary">Enter</button>
+        <button type="button" id="cancel-pin-btn" class="btn-secondary">Cancel</button>
+      </div>
+      <p id="pin-error-text" class="error-text"></p>
+    </div>
+  </div>
+
   <main class="container">
-    <!-- PESTAÑA 1: PEDIDOS (MENÚ, CARRITO Y ÓRDENES) -->
-    <section id="orders-tab" class="tab-panel active">
-      <div class="grid-two">
-        <!-- Menú y Nuevo Producto -->
+    <!-- CUSTOMER VIEW -->
+    <section id="customer-view" class="view-panel active">
+      <div class="card">
+        <h2>Special Offers Today</h2>
+        <p class="subtitle">Limited-unit deals shown right on the main screen.</p>
+        <div id="customer-offers-list" class="offers-grid"></div>
+      </div>
+
+      <div id="customer-eta-box" class="eta-callout hidden">
+        <strong>Estimated Ready Time:</strong>
+        <span id="customer-eta-text"></span>
+      </div>
+
+      <div class="grid-two mt-20">
         <div class="card">
-          <h2>Menú de Productos</h2>
-          <form id="product-form" class="inline-form">
-            <input type="text" id="prod-name" placeholder="Nombre (ej. Latte Vainilla)" required />
-            <input type="number" id="prod-price" placeholder="Precio ($)" step="0.01" min="1" required />
-            <input type="number" id="prod-stock" placeholder="Stock" min="1" required />
-            <button type="submit" class="btn-primary">Agregar Producto</button>
-          </form>
+          <h2>Menu</h2>
           <div id="product-list" class="list-box"></div>
         </div>
 
-        <!-- Carrito de Compras -->
         <div class="card">
-          <h2>Carrito de Compra</h2>
+          <h2>Your Order</h2>
           <div class="form-group">
-            <label for="customer-name">Cliente:</label>
-            <input type="text" id="customer-name" placeholder="Nombre del cliente (ej. Ana)" />
+            <label for="customer-name">Your Name:</label>
+            <input type="text" id="customer-name" placeholder="e.g. Ana" />
           </div>
-          <div id="cart-items" class="list-box empty-msg">Tu carrito está vacío.</div>
+          <div id="cart-items" class="list-box empty-msg">Your cart is empty.</div>
           <div class="cart-footer">
             <strong>Total: $<span id="cart-total">0.00</span></strong>
             <div class="btn-group">
-              <button type="button" id="clear-cart-btn" class="btn-secondary">Vaciar</button>
-              <button type="button" id="checkout-btn" class="btn-primary">Confirmar Orden</button>
+              <button type="button" id="clear-cart-btn" class="btn-secondary">Clear</button>
+              <button type="button" id="checkout-btn" class="btn-primary">Place Order</button>
             </div>
           </div>
-        </div>
-      </div>
-
-      <!-- Listado de Órdenes -->
-      <div class="card mt-20">
-        <div class="card-header-row">
-          <h2>Órdenes Registradas</h2>
-          <button type="button" id="refresh-orders-btn" class="btn-secondary">Actualizar</button>
-        </div>
-        <div id="order-list" class="list-box"></div>
-      </div>
-    </section>
-
-    <!-- PESTAÑA 2: COFFEE SAVER -->
-    <section id="saver-tab" class="tab-panel">
-      <div class="card">
-        <h2>Módulo Coffee Saver (Anti-Desperdicio)</h2>
-        <p class="subtitle">Activa ofertas rápidas con unidades limitadas para evitar merma del día.</p>
-        <form id="saver-form" class="inline-form">
-          <select id="saver-product-select" required>
-            <option value="">Selecciona un producto...</option>
-          </select>
-          <input type="number" id="saver-discount" placeholder="% Descuento (ej. 30)" min="5" max="90" required />
-          <input type="number" id="saver-units" placeholder="Unidades promo (ej. 5)" min="1" required />
-          <button type="submit" class="btn-primary">Activar Oferta</button>
-        </form>
-        <div id="saver-list" class="list-box mt-15"></div>
-      </div>
-    </section>
-
-    <!-- PESTAÑA 3: GRÁFICA DE VENTAS -->
-    <section id="chart-tab" class="tab-panel">
-      <div class="card">
-        <div class="card-header-row">
-          <h2>Gráfica de Ventas en Tiempo Real</h2>
-          <button type="button" id="redraw-chart-btn" class="btn-secondary">Redibujar Gráfica</button>
-        </div>
-        <p class="subtitle">Comparativa dinámica de ingresos por estado de orden (Completadas, Pendientes y Canceladas).</p>
-        <div class="canvas-wrapper">
-          <canvas id="salesChart" width="760" height="340"></canvas>
+          <p id="customer-order-status" class="confirm-text"></p>
         </div>
       </div>
     </section>
 
-    <!-- PESTAÑA 4: CADENA DE EVENTOS -->
-    <section id="events-tab" class="tab-panel">
-      <div class="card">
-        <h2>Cadena de Eventos (Event-Driven Flow)</h2>
-        <p class="subtitle">Visualiza en tiempo real qué etapa de la arquitectura acaba de ejecutarse al operar el sistema.</p>
-
-        <div class="event-pipeline" id="event-pipeline">
-          <div class="pipe-step" data-step="1">
-            <span class="step-num">1</span>
-            <strong>Interfaz (UI)</strong>
-            <small>Acción del usuario en el navegador</small>
-          </div>
-          <div class="pipe-arrow">→</div>
-          <div class="pipe-step" data-step="2">
-            <span class="step-num">2</span>
-            <strong>API / Service</strong>
-            <small>Validación y transacción SQL</small>
-          </div>
-          <div class="pipe-arrow">→</div>
-          <div class="pipe-step" data-step="3">
-            <span class="step-num">3</span>
-            <strong>EventManager</strong>
-            <small>Emisión Pub/Sub (EventEmitter)</small>
-          </div>
-          <div class="pipe-arrow">→</div>
-          <div class="pipe-step" data-step="4">
-            <span class="step-num">4</span>
-            <strong>Listeners</strong>
-            <small>Order / Dashboard / CoffeeSaver</small>
-          </div>
-          <div class="pipe-arrow">→</div>
-          <div class="pipe-step" data-step="5">
-            <span class="step-num">5</span>
-            <strong>MariaDB & Vista</strong>
-            <small>Persistencia confirmada y UI al día</small>
-          </div>
+    <!-- MANAGER VIEW -->
+    <section id="manager-view" class="view-panel hidden">
+      <div class="card-header-row">
+        <div>
+          <h2>Manager Control Panel</h2>
+          <p class="subtitle">Offers with stock limits, real charged prices, delivery times, and delay alerts.</p>
         </div>
-
-        <div class="card-header-row mt-20">
-          <h3>Historial Reciente de Eventos</h3>
-          <button type="button" id="simulate-event-btn" class="btn-secondary">Probar Pulso de Evento</button>
-        </div>
-        <div id="event-log-list" class="list-box"></div>
+        <button type="button" id="exit-manager-btn" class="btn-secondary">Back to Customer</button>
       </div>
-    </section>
 
-    <!-- PESTAÑA 5: TURNO / TIEMPOS -->
-    <section id="times-tab" class="tab-panel">
-      <div class="card">
-        <h2>Control de Turno y Tiempos de Barra</h2>
-        <p class="subtitle">Monitoreo operativo del tiempo de atención entre recepción y entrega de pedidos.</p>
+      <div id="manager-alerts-box" class="alerts-stack mt-15"></div>
 
-        <div class="kpi-grid">
-          <div class="kpi-box">
-            <span>Promedio de Atención</span>
-            <strong id="kpi-avg-time">0 min</strong>
+      <nav class="tab-nav mt-15" aria-label="Manager sections">
+        <button type="button" class="tab-btn active" data-tab="orders-tab">Orders &amp; Log</button>
+        <button type="button" class="tab-btn" data-tab="saver-tab">Offers &amp; Stock</button>
+        <button type="button" class="tab-btn" data-tab="times-tab">Delivery Times</button>
+        <button type="button" class="tab-btn" data-tab="chart-tab">Sales Chart</button>
+        <button type="button" class="tab-btn" data-tab="events-tab">Event Chain</button>
+      </nav>
+
+      <!-- MANAGER TAB 1: ORDERS AND SALES LOG -->
+      <section id="orders-tab" class="tab-panel active mt-15">
+        <div class="grid-two">
+          <div class="card">
+            <h2>Add New Product</h2>
+            <form id="product-form" class="inline-form">
+              <input type="text" id="prod-name" placeholder="Name (e.g. Vanilla Latte)" required />
+              <input type="number" id="prod-price" placeholder="Price ($)" step="0.01" min="1" required />
+              <input type="number" id="prod-stock" placeholder="Stock" min="1" required />
+              <input type="number" id="prod-est-min" placeholder="Est. min (e.g. 8)" min="1" value="8" required />
+              <button type="submit" class="btn-primary">Add Product</button>
+            </form>
+            <div id="manager-product-list" class="list-box"></div>
           </div>
-          <div class="kpi-box">
-            <span>Orden Más Tardada</span>
-            <strong id="kpi-max-time">0 min</strong>
-          </div>
-          <div class="kpi-box">
-            <span>Pedidos en Espera</span>
-            <strong id="kpi-pending-count">0</strong>
+
+          <div class="card">
+            <div class="card-header-row">
+              <h2>Sales &amp; Delivery Log</h2>
+              <button type="button" id="refresh-orders-btn" class="btn-secondary">Refresh</button>
+            </div>
+            <div id="order-list" class="list-box"></div>
           </div>
         </div>
+      </section>
 
-        <h3 class="mt-20">Semáforo de Órdenes</h3>
-        <div id="times-order-list" class="list-box"></div>
-      </div>
+      <!-- MANAGER TAB 2: OFFERS AND STOCK LIMIT -->
+      <section id="saver-tab" class="tab-panel mt-15">
+        <div class="card">
+          <h2>Limited-Unit Offer Control</h2>
+          <p class="subtitle">When offer units run out, the product automatically returns to its regular price.</p>
+          <form id="saver-form" class="inline-form">
+            <select id="saver-product-select" required>
+              <option value="">Select a product...</option>
+            </select>
+            <input type="number" id="saver-discount" placeholder="% Discount (e.g. 20)" min="1" max="95" required />
+            <input type="number" id="saver-units" placeholder="Offer units (e.g. 5)" min="1" value="5" required />
+            <button type="submit" class="btn-primary">Activate Offer</button>
+          </form>
+          <div id="saver-list" class="list-box mt-15"></div>
+        </div>
+      </section>
+
+      <!-- MANAGER TAB 3: DELIVERY TIMES AND INDICATORS -->
+      <section id="times-tab" class="tab-panel mt-15">
+        <div class="card">
+          <h2>Delivery Time Tracking</h2>
+          <p class="subtitle">Tracks start time, estimated minutes, delivery time, and on-time vs. late indicators.</p>
+
+          <div class="kpi-grid">
+            <div class="kpi-box">
+              <span>Average Delivery Time</span>
+              <strong id="kpi-avg-time">0 min</strong>
+            </div>
+            <div class="kpi-box">
+              <span>Longest Delivery</span>
+              <strong id="kpi-max-time">0 min</strong>
+            </div>
+            <div class="kpi-box">
+              <span>Active Orders</span>
+              <strong id="kpi-pending-count">0</strong>
+            </div>
+          </div>
+
+          <h3 class="mt-20">Order Timing Log</h3>
+          <div id="times-order-list" class="list-box"></div>
+        </div>
+      </section>
+
+      <!-- MANAGER TAB 4: SALES CHART -->
+      <section id="chart-tab" class="tab-panel mt-15">
+        <div class="card">
+          <div class="card-header-row">
+            <h2>Real-Time Sales Chart</h2>
+            <button type="button" id="redraw-chart-btn" class="btn-secondary">Redraw Chart</button>
+          </div>
+          <p class="subtitle">Revenue comparison by order status using actual charged amounts.</p>
+          <div class="canvas-wrapper">
+            <canvas id="salesChart" width="760" height="340"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- MANAGER TAB 5: EVENT CHAIN -->
+      <section id="events-tab" class="tab-panel mt-15">
+        <div class="card">
+          <h2>Event Chain (Event-Driven Flow)</h2>
+          <p class="subtitle">Live trace of UI actions, services, EventManager, listeners, and MariaDB.</p>
+
+          <div class="event-pipeline" id="event-pipeline">
+            <div class="pipe-step" data-step="1">
+              <span class="step-num">1</span>
+              <strong>Interface (UI)</strong>
+              <small>User action in the browser</small>
+            </div>
+            <div class="pipe-arrow">→</div>
+            <div class="pipe-step" data-step="2">
+              <span class="step-num">2</span>
+              <strong>API / Service</strong>
+              <small>Validation and SQL transaction</small>
+            </div>
+            <div class="pipe-arrow">→</div>
+            <div class="pipe-step" data-step="3">
+              <span class="step-num">3</span>
+              <strong>EventManager</strong>
+              <small>Pub/Sub emission (EventEmitter)</small>
+            </div>
+            <div class="pipe-arrow">→</div>
+            <div class="pipe-step" data-step="4">
+              <span class="step-num">4</span>
+              <strong>Listeners</strong>
+              <small>Order / Dashboard / CoffeeSaver</small>
+            </div>
+            <div class="pipe-arrow">→</div>
+            <div class="pipe-step" data-step="5">
+              <span class="step-num">5</span>
+              <strong>MariaDB &amp; View</strong>
+              <small>Persistence confirmed and UI updated</small>
+            </div>
+          </div>
+
+          <div class="card-header-row mt-20">
+            <h3>Recent Event History</h3>
+            <button type="button" id="simulate-event-btn" class="btn-secondary">Test Event Pulse</button>
+          </div>
+          <div id="event-log-list" class="list-box"></div>
+        </div>
+      </section>
     </section>
   </main>
 

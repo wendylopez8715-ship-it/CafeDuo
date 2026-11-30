@@ -21,7 +21,7 @@ const coffeeSaverService = new CoffeeSaverService(eventManager);
 async function setupListeners() {
   try {
     const { default: OrderListener } = await import("./events/OrderListener.js");
-    const orderListener = new OrderListener(eventManager, orderService);
+    const orderListener = new OrderListener(eventManager, orderService, productService);
     orderListener.register();
   } catch (err) {
     console.warn("OrderListener warning:", err.message);
@@ -37,7 +37,7 @@ async function setupListeners() {
 
   try {
     const { default: CoffeeSaverListener } = await import("./events/CoffeeSaverListener.js");
-    const coffeeSaverListener = new CoffeeSaverListener(eventManager, coffeeSaverService);
+    const coffeeSaverListener = new CoffeeSaverListener(eventManager, coffeeSaverService, productService);
     coffeeSaverListener.register();
   } catch (err) {
     console.warn("CoffeeSaverListener warning:", err.message);
@@ -99,6 +99,19 @@ app.put("/api/products/:id", async (req, res, next) => {
   }
 });
 
+app.patch("/api/products/:id/offer", async (req, res, next) => {
+  try {
+    const updated = await productService.setOffer(req.params.id, req.body);
+    if (!updated) {
+      return res.status(404).json({ error: "Product not found" });
+    }
+    eventManager.emit("offer:activated", updated);
+    res.json(updated);
+  } catch (error) {
+    res.status(400).json({ error: error.message });
+  }
+});
+
 app.delete("/api/products/:id", async (req, res, next) => {
   try {
     const deleted = await productService.deleteProduct(req.params.id);
@@ -150,8 +163,12 @@ app.patch("/api/orders/:id/status", async (req, res, next) => {
     if (!updated) {
       return res.status(404).json({ error: "Order not found" });
     }
-    eventManager.emit("order:statusUpdated", { id: req.params.id, status: req.body.status });
-    res.json({ updated: true, status: req.body.status });
+    eventManager.emit("order:statusUpdated", {
+      id: req.params.id,
+      status: req.body.status,
+      order: updated
+    });
+    res.json(updated);
   } catch (error) {
     res.status(400).json({ error: error.message });
   }
